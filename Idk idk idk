@@ -1,0 +1,257 @@
+-- Clothes Animation & Gender Selection GUI
+-- Loaded via loadstring
+
+-- Services
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+
+-- Wait for character
+local character = player.Character or player.CharacterAdded:Wait()
+
+-- GUI Setup
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "ClothesAnimationGUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Main Frame
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 200, 0, 120)
+MainFrame.Position = UDim2.new(0.5, -100, 0.5, -60)
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.BackgroundTransparency = 0.2
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Parent = ScreenGui
+
+-- Title
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+Title.BackgroundTransparency = 0.5
+Title.Text = "Clothes Animations"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 16
+Title.Font = Enum.Font.SourceSansBold
+Title.Parent = MainFrame
+
+-- Put On Clothes Button
+local PutOnButton = Instance.new("TextButton")
+PutOnButton.Size = UDim2.new(0.5, -5, 0, 30)
+PutOnButton.Position = UDim2.new(0, 5, 0, 35)
+PutOnButton.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+PutOnButton.BackgroundTransparency = 0.3
+PutOnButton.Text = "👕 Put On"
+PutOnButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+PutOnButton.TextSize = 14
+PutOnButton.Font = Enum.Font.SourceSansBold
+PutOnButton.Parent = MainFrame
+
+-- Take Off Clothes Button
+local TakeOffButton = Instance.new("TextButton")
+TakeOffButton.Size = UDim2.new(0.5, -5, 0, 30)
+TakeOffButton.Position = UDim2.new(0.5, 0, 0, 35)
+TakeOffButton.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+TakeOffButton.BackgroundTransparency = 0.3
+TakeOffButton.Text = "👖 Take Off"
+TakeOffButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+TakeOffButton.TextSize = 14
+TakeOffButton.Font = Enum.Font.SourceSansBold
+TakeOffButton.Parent = MainFrame
+
+-- Male Button
+local MaleButton = Instance.new("TextButton")
+MaleButton.Size = UDim2.new(0.5, -5, 0, 25)
+MaleButton.Position = UDim2.new(0, 5, 0, 70)
+MaleButton.BackgroundColor3 = Color3.fromRGB(0, 100, 200)
+MaleButton.BackgroundTransparency = 0.3
+MaleButton.Text = "♂ Male"
+MaleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+MaleButton.TextSize = 13
+MaleButton.Font = Enum.Font.SourceSansBold
+MaleButton.Parent = MainFrame
+
+-- Female Button
+local FemaleButton = Instance.new("TextButton")
+FemaleButton.Size = UDim2.new(0.5, -5, 0, 25)
+FemaleButton.Position = UDim2.new(0.5, 0, 0, 70)
+FemaleButton.BackgroundColor3 = Color3.fromRGB(255, 100, 200)
+FemaleButton.BackgroundTransparency = 0.3
+FemaleButton.Text = "♀ Female"
+FemaleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+FemaleButton.TextSize = 13
+FemaleButton.Font = Enum.Font.SourceSansBold
+FemaleButton.Parent = MainFrame
+
+-- Drag Functionality
+local dragging
+local dragInput
+local dragStart
+local startPos
+
+local function updateDrag(input)
+    local delta = input.Position - dragStart
+    MainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+end
+
+MainFrame.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = MainFrame.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+MainFrame.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        updateDrag(input)
+    end
+end)
+
+-- Animation Functions
+local function playClothesAnimation(animationId, duration)
+    if not character or not character:FindFirstChild("Humanoid") then return end
+    
+    local humanoid = character.Humanoid
+    local animator = humanoid:FindFirstChildOfClass("Animator")
+    
+    if not animator then
+        animator = Instance.new("Animator")
+        animator.Parent = humanoid
+    end
+    
+    local animation = Instance.new("Animation")
+    animation.AnimationId = animationId
+    
+    local loadedAnimation = animator:LoadAnimation(animation)
+    loadedAnimation:Play()
+    
+    task.delay(duration, function()
+        if loadedAnimation and loadedAnimation.IsPlaying then
+            loadedAnimation:Stop()
+        end
+    end)
+end
+
+-- Put On Clothes Animation
+PutOnButton.MouseButton1Click:Connect(function()
+    playClothesAnimation("rbxassetid://5077663886", 1.5)
+    
+    PutOnButton.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+    task.delay(0.5, function()
+        PutOnButton.BackgroundColor3 = Color3.fromRGB(0, 170, 0)
+    end)
+    
+    if character:FindFirstChild("Shirt") then
+        character.Shirt:Destroy()
+    end
+    if character:FindFirstChild("Pants") then
+        character.Pants:Destroy()
+    end
+    
+    local shirt = Instance.new("Shirt")
+    shirt.Name = "Shirt"
+    shirt.ShirtTemplate = "http://www.roblox.com/asset/?id=557329128"
+    shirt.Parent = character
+    
+    local pants = Instance.new("Pants")
+    pants.Name = "Pants"
+    pants.PantsTemplate = "http://www.roblox.com/asset/?id=557329128"
+    pants.Parent = character
+end)
+
+-- Take Off Clothes Animation
+TakeOffButton.MouseButton1Click:Connect(function()
+    playClothesAnimation("rbxassetid://5077666666", 1.5)
+    
+    TakeOffButton.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+    task.delay(0.5, function()
+        TakeOffButton.BackgroundColor3 = Color3.fromRGB(170, 0, 0)
+    end)
+    
+    if character:FindFirstChild("Shirt") then
+        character.Shirt:Destroy()
+    end
+    if character:FindFirstChild("Pants") then
+        character.Pants:Destroy()
+    end
+end)
+
+-- Gender Selection
+local function changeGender(gender)
+    if not character then return end
+    
+    for _, part in ipairs(character:GetChildren()) do
+        if part:IsA("Accessory") or part:IsA("Shirt") or part:IsA("Pants") then
+            part:Destroy()
+        end
+    end
+    
+    local humanoid = character:FindFirstChildOfType("Humanoid")
+    local torso = character:FindFirstChild("Torso") or character:FindFirstChild("UpperTorso")
+    local head = character:FindFirstChild("Head")
+    
+    if torso and head then
+        if gender == "Male" then
+            torso.Size = Vector3.new(2, 2, 1)
+            head.Size = Vector3.new(1, 1, 1)
+            if humanoid then
+                humanoid.BodyTypeScale.Value = 1
+                humanoid.BodyWidthScale.Value = 1
+                humanoid.BodyHeightScale.Value = 1
+            end
+        else
+            torso.Size = Vector3.new(1.8, 1.8, 0.9)
+            head.Size = Vector3.new(0.9, 0.9, 0.9)
+            if humanoid then
+                humanoid.BodyTypeScale.Value = 0.8
+                humanoid.BodyWidthScale.Value = 0.8
+                humanoid.BodyHeightScale.Value = 0.9
+            end
+        end
+    end
+    
+    if gender == "Male" then
+        MaleButton.BackgroundColor3 = Color3.fromRGB(0, 150, 255)
+        FemaleButton.BackgroundColor3 = Color3.fromRGB(255, 100, 200)
+    else
+        FemaleButton.BackgroundColor3 = Color3.fromRGB(255, 50, 150)
+        MaleButton.BackgroundColor3 = Color3.fromRGB(0, 100, 200)
+    end
+end
+
+MaleButton.MouseButton1Click:Connect(function()
+    changeGender("Male")
+end)
+
+FemaleButton.MouseButton1Click:Connect(function()
+    changeGender("Female")
+end)
+
+-- Handle character respawn
+player.CharacterAdded:Connect(function(newCharacter)
+    character = newCharacter
+    task.wait(0.5)
+    if MaleButton.BackgroundColor3 == Color3.fromRGB(0, 150, 255) then
+        changeGender("Male")
+    elseif FemaleButton.BackgroundColor3 == Color3.fromRGB(255, 50, 150) then
+        changeGender("Female")
+    end
+end)
+
+print("Clothes Animation GUI loaded successfully!")
